@@ -125,9 +125,9 @@ Al terminar, el script de carga se pone en el lugar del usuario de la aplicació
 
 ![Historial de Actions: los intentos fallidos y los que salieron bien](https://raw.githubusercontent.com/Ssjkvinf/chatbot-sql-bd2/main/docs/capturas/11-actions-historial.png)
 
-![Detalle del workflow de despliegue en verde](https://raw.githubusercontent.com/Ssjkvinf/chatbot-sql-bd2/main/docs/capturas/12-despliegue-detalle.png)
+![Workflow de despliegue: compilar y probar, luego desplegar en Azure](https://raw.githubusercontent.com/Ssjkvinf/chatbot-sql-bd2/main/docs/capturas/12-despliegue-detalle.png)
 
-![Detalle del workflow que carga la base de datos](https://raw.githubusercontent.com/Ssjkvinf/chatbot-sql-bd2/main/docs/capturas/13-base-de-datos-detalle.png)
+![Workflow que carga la base de datos: un solo trabajo que ejecuta los scripts SQL](https://raw.githubusercontent.com/Ssjkvinf/chatbot-sql-bd2/main/docs/capturas/13-base-de-datos-detalle.png)
 
 ## Los siete tropiezos
 

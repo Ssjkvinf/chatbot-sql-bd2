@@ -1,6 +1,6 @@
 'use strict';
 const cfg = require('./config');
-const { obtenerPool } = require('./db');
+const { obtenerPool, conReintento } = require('./db');
 
 let cache = null;
 const VIGENCIA_MS = 5 * 60 * 1000;
@@ -18,6 +18,11 @@ function formatoTipo(c) {
 // El usuario de la app solo ve lo que tiene permitido, asi que el LLM solo conoce esas tablas.
 async function obtenerEsquema() {
   if (cache && Date.now() - cache.hora < VIGENCIA_MS) return cache.datos;
+  // Leer el esquema es de solo lectura: si la base se esta despertando, se reintenta
+  return conReintento(leerEsquema, { incluirTimeout: true });
+}
+
+async function leerEsquema() {
   const pool = await obtenerPool();
   const esquema = cfg.esquema;
 

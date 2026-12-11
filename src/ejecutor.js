@@ -1,5 +1,5 @@
 'use strict';
-const { sql: mssql, obtenerPool } = require('./db');
+const { sql: mssql, obtenerPool, conReintento, esTransitorio } = require('./db');
 const cfg = require('./config');
 
 class ErrorEjecucion extends Error {
@@ -28,6 +28,11 @@ function formatearValor(v) {
 
 // SELECT en streaming: se corta al llegar al limite de filas, sin traer todo a memoria.
 async function ejecutarSelect(sentencia) {
+  // Un SELECT se puede repetir sin riesgo si la base se estaba despertando
+  return conReintento(() => ejecutarSelectUnaVez(sentencia));
+}
+
+async function ejecutarSelectUnaVez(sentencia) {
   const pool = await obtenerPool();
   const max = cfg.maxFilas;
   return new Promise((resolve, reject) => {
@@ -74,9 +79,13 @@ async function ejecutarSelect(sentencia) {
 
 // INSERT / UPDATE / DELETE dentro de una transaccion. Si toca mas filas que el maximo, se revierte.
 async function ejecutarModificacion(sentencia) {
-  const pool = await obtenerPool();
-  const tx = new mssql.Transaction(pool);
-  await tx.begin();
+  // Solo se reintenta la conexion y el inicio de la transaccion; la sentencia se ejecuta una sola vez.
+  const tx = await conReintento(async () => {
+    const pool = await obtenerPool();
+    const t = new mssql.Transaction(pool);
+    await t.begin();
+    return t;
+  });
   try {
     const r = await new mssql.Request(tx).query(sentencia);
     const afectadas = (r.rowsAffected || []).reduce((a, b) => a + b, 0);
@@ -110,7 +119,7 @@ function traducirErrorSQL(e) {
   if (n === 8152) return 'Algun texto es mas largo de lo que admite la columna.';
   if (n === 245 || n === 8114 || n === 241) return 'Algun valor no tiene el tipo de dato correcto.';
   if (e && (e.code === 'ETIMEOUT' || e.code === 'ETIMEDOUT')) return 'La consulta tardo demasiado y se cancelo.';
-  if (e && (e.code === 'ELOGIN' || e.code === 'ESOCKET' || e.code === 'ECONNCLOSED')) {
+  if (e && (esTransitorio(e) || e.code === 'ENOTOPEN')) {
     return 'No pude conectar con la base de datos (puede estar despertando). Intenta de nuevo en unos segundos.';
   }
   return 'La base de datos rechazo la sentencia.';

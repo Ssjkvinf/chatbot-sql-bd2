@@ -1,7 +1,7 @@
 ---
-title: "De git push a la nube sin tarjeta: Terraform, GitHub Actions y siete tropiezos con Azure for Students"
+title: "De git push a la nube sin tarjeta: Terraform, GitHub Actions y ocho tropiezos con Azure for Students"
 published: false
-description: "Cómo desplegamos un chatbot SQL en Azure con Terraform y GitHub Actions usando solo planes gratuitos, y los siete problemas reales que nos tocó resolver."
+description: "Cómo desplegamos un chatbot SQL en Azure con Terraform y GitHub Actions usando solo planes gratuitos, y los ocho problemas reales que nos tocó resolver."
 tags: azure, githubactions, devops, terraform
 ---
 
@@ -77,7 +77,7 @@ Después del `apply`, un script lee los outputs de Terraform y los guarda en Git
 
 ### `despliegue.yml`: de push a producción
 
-Cada `push` a `main` que cambie la aplicación hace esto: instala dependencias, **corre las 20 pruebas**, deja solo las dependencias de producción, escribe un `build-info.json` con el commit y despliega. Al final no se conforma con "terminó": **pregunta a la app qué commit está corriendo** y falla si no es el esperado.
+Cada `push` a `main` que cambie la aplicación hace esto: instala dependencias, **corre las 22 pruebas**, deja solo las dependencias de producción, escribe un `build-info.json` con el commit y despliega. Al final no se conforma con "terminó": **pregunta a la app qué commit está corriendo** y falla si no es el esperado.
 
 ```yaml
 - name: Comprobar que la version publicada es la de este commit
@@ -129,7 +129,7 @@ Al terminar, el script de carga se pone en el lugar del usuario de la aplicació
 
 ![Workflow que carga la base de datos: un solo trabajo que ejecuta los scripts SQL](https://raw.githubusercontent.com/Ssjkvinf/chatbot-sql-bd2/main/docs/capturas/13-base-de-datos-detalle.png)
 
-## Los siete tropiezos
+## Los ocho tropiezos
 
 ### 1. El plan F1 no estaba en todas las regiones
 
@@ -183,12 +183,19 @@ Le puse un reintento automático, pero no bastó. Al revisar la web app, el esta
 
 Que la web app y la base estén en regiones distintas es un compromiso: suma algo de latencia entre ellas, pero en este proyecto es imperceptible y nos mantiene en lo gratuito.
 
+### 8. La base "dormida" hacía fallar la primera pregunta
+
+Horas después del despliegue abrí la app y la lista de tablas salió vacía, y la primera pregunta respondió *"La base de datos rechazó la sentencia"*. Unos segundos después, todo funcionaba. La oferta gratuita de Azure SQL es *serverless*: tras 60 minutos sin actividad **se pausa**, y al despertar tarda unos 10 segundos en los que responde con errores transitorios (el 40613, "base no disponible"). Nuestro código solo reintentaba el inicio de sesión, no las consultas.
+
+La solución fue una función `conReintento` que repite, con espera, solo lo que se puede repetir sin riesgo: los `SELECT`, la lectura del esquema y el inicio de una transacción. Un `INSERT` o `UPDATE` se ejecuta **una sola vez**. La página, además, reintenta sola la carga de las tablas y muestra "Despertando la base de datos…". Es el precio de lo gratis: lo importante es que el primer visitante no vea un error.
+
 ## Lo que me llevo
 
 - **Prueba la región antes de construir.** Dos scripts de 30 líneas que crean y borran recursos de prueba me habrían ahorrado un `apply` fallido.
 - **Un recurso "creado" no significa "visible".** Si un script depende de algo recién creado, ponle reintentos y valida el resultado antes de guardarlo.
 - **OIDC en vez de contraseñas.** Es más trabajo al principio, pero GitHub no guarda ninguna credencial de Azure con la que alguien pueda entrar.
 - **El servidor de base de datos sigue cerrado.** El firewall solo se abre durante unos segundos y solo para la IP del runner.
+- **Lo gratis se duerme.** Una base serverless que se pausa obliga a reintentar con cuidado: repetir una lectura es seguro, repetir una escritura no.
 - **Documentar los fallos mientras pasan.** Cada tropiezo de este artículo está en un registro (`docs/problemas.md`) que fuimos llenando en el momento.
 
 ## Enlaces

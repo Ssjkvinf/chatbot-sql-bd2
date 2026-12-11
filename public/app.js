@@ -224,25 +224,34 @@ for (const texto of EJEMPLOS) {
   $ejemplos.appendChild(b);
 }
 
-// Tablas disponibles
+// Tablas disponibles (si la base estaba pausada, tarda unos segundos en despertar: se reintenta sola)
 (async function cargarTablas() {
   const $tablas = document.getElementById('tablas');
-  try {
-    const res = await fetch('/api/esquema');
-    const datos = await res.json();
-    if (!res.ok) throw new Error(datos.error || 'error');
-    $tablas.textContent = '';
-    for (const t of datos.tablas) {
-      const li = crear('li');
-      const d = crear('details');
-      d.appendChild(crear('summary', '', t.nombre));
-      d.appendChild(crear('div', 'cols', t.columnas.join(', ')));
-      li.appendChild(d);
-      $tablas.appendChild(li);
+  const INTENTOS = 4;
+  for (let intento = 1; intento <= INTENTOS; intento++) {
+    try {
+      const res = await fetch('/api/esquema');
+      const datos = await res.json();
+      if (!res.ok) throw new Error(datos.error || 'error');
+      $tablas.textContent = '';
+      for (const t of datos.tablas) {
+        const li = crear('li');
+        const d = crear('details');
+        d.appendChild(crear('summary', '', t.nombre));
+        d.appendChild(crear('div', 'cols', t.columnas.join(', ')));
+        li.appendChild(d);
+        $tablas.appendChild(li);
+      }
+      return;
+    } catch (_) {
+      $tablas.textContent = '';
+      if (intento < INTENTOS) {
+        $tablas.appendChild(crear('li', 'nota', 'Despertando la base de datos, un momento...'));
+        await new Promise((r) => setTimeout(r, 6000));
+      } else {
+        $tablas.appendChild(crear('li', 'nota', 'No se pudieron cargar las tablas. Recarga la pagina en unos segundos.'));
+      }
     }
-  } catch (_) {
-    $tablas.textContent = '';
-    $tablas.appendChild(crear('li', 'nota', 'No se pudieron cargar las tablas (la base puede estar despertando). Recarga en unos segundos.'));
   }
 })();
 

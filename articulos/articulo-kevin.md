@@ -108,7 +108,7 @@ Otras peticiones peligrosas ni siquiera llegan a la guardia, porque el modelo la
 
 ![El modelo rechaza una petición peligrosa y pide una condición](https://raw.githubusercontent.com/Ssjkvinf/chatbot-sql-bd2/main/docs/capturas/07-rechazo-peligroso.png)
 
-Tener las dos capas importa: la primera es amable y la segunda no depende de que el modelo se porte bien. Todo esto tiene 20 pruebas automáticas (`npm test`) que corren en cada despliegue, incluyendo casos como `DROP TABLE`, `DELETE` sin `WHERE`, varias sentencias, comentarios y tablas de sistema.
+Tener las dos capas importa: la primera es amable y la segunda no depende de que el modelo se porte bien. Todo esto tiene 22 pruebas automáticas (`npm test`) que corren en cada despliegue, incluyendo casos como `DROP TABLE`, `DELETE` sin `WHERE`, varias sentencias, comentarios y tablas de sistema.
 
 ### Confirmar antes de modificar
 

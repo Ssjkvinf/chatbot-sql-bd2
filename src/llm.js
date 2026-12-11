@@ -88,12 +88,15 @@ async function generarSQL(pregunta, esquemaTexto) {
   let ultimo = 'sin modelos configurados';
   for (const modelo of cfg.modelos) {
     let res;
+    const t0 = Date.now();
     try {
       res = await llamarModelo(modelo, cuerpo);
     } catch (e) {
       ultimo = `${modelo}: ${e.name}`;
+      console.log(`[llm] ${modelo} fallo (${e.name}) en ${Date.now() - t0} ms`);
       continue;
     }
+    console.log(`[llm] ${modelo} HTTP ${res.status} en ${Date.now() - t0} ms`);
     if ([404, 429, 503].includes(res.status)) {
       ultimo = `${modelo}: HTTP ${res.status}`;
       continue;

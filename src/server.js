@@ -63,7 +63,11 @@ app.post('/api/generar', limitador, async (req, res, next) => {
     if (pregunta.length > 500) return res.status(400).json({ error: 'La pregunta es muy larga (maximo 500 caracteres).' });
 
     const esquema = await obtenerEsquema();
+    const inicio = Date.now();
     const propuesta = await generarSQL(pregunta, esquema.texto);
+    // Cabeceras de diagnostico: que modelo respondio y cuanto tardo el LLM
+    res.set('X-Modelo', propuesta.modelo || '');
+    res.set('X-LLM-ms', String(Date.now() - inicio));
 
     if (!propuesta.sql) {
       return res.json({ sql: null, mensaje: propuesta.explicacion || 'No pude convertir eso en una consulta.' });

@@ -101,7 +101,8 @@ async function obtenerEsquema() {
       columnas: t.columnas.map((c) => c.columna),
     })),
   };
-  cache = { hora: Date.now(), datos };
+  // No se guarda en cache un esquema vacio (por ejemplo, si la base aun se estaba cargando)
+  if (tablas.size > 0) cache = { hora: Date.now(), datos };
   return datos;
 }
 

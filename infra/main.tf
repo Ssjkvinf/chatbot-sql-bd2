@@ -117,7 +117,7 @@ resource "azurerm_mssql_firewall_rule" "servicios_azure" {
 resource "azurerm_service_plan" "plan" {
   name                = "plan-chatbot-sql-bd2"
   resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
+  location            = var.ubicacion_web
   os_type             = "Linux"
   sku_name            = "F1"
   tags                = local.etiquetas
@@ -126,7 +126,7 @@ resource "azurerm_service_plan" "plan" {
 resource "azurerm_linux_web_app" "app" {
   name                = "app-chatbot-sql-${random_string.sufijo.result}"
   resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
+  location            = var.ubicacion_web
   service_plan_id     = azurerm_service_plan.plan.id
   https_only          = true
   tags                = local.etiquetas

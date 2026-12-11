@@ -4,6 +4,12 @@ variable "ubicacion" {
   default     = "westus3"
 }
 
+variable "ubicacion_web" {
+  description = "Region del plan y de la web app (F1). La base de datos sigue en var.ubicacion; la web app puede estar en otra region."
+  type        = string
+  default     = "brazilsouth"
+}
+
 variable "nombre_bd" {
   type    = string
   default = "chatbotdb"

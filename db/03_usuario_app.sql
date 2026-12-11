@@ -7,10 +7,12 @@ ELSE
     ALTER USER chatbot_app WITH PASSWORD = '$(APP_DB_PASSWORD)';
 GO
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::tienda TO chatbot_app;
+-- Si una version anterior de este script dejo DENY sobre el esquema, se quitan (ocultaban las tablas al usuario).
+REVOKE ALTER, CONTROL, REFERENCES, TAKE OWNERSHIP ON SCHEMA::tienda FROM chatbot_app;
 GO
 
-DENY ALTER, CONTROL, REFERENCES, TAKE OWNERSHIP ON SCHEMA::tienda TO chatbot_app;
+-- Solo datos (no ALTER, no CONTROL) y poder ver la estructura para que el LLM conozca el esquema.
+GRANT SELECT, INSERT, UPDATE, DELETE, VIEW DEFINITION ON SCHEMA::tienda TO chatbot_app;
 GO
 
 DENY CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE FUNCTION, CREATE SCHEMA TO chatbot_app;

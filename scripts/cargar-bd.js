@@ -70,6 +70,20 @@ async function conectar() {
     for (const lote of lotes) await pool.request().batch(lote);
     console.log(`OK  ${archivo} (${lotes.length} lotes)`);
   }
+  // Comprueba con los ojos del usuario de la app: debe ver las tablas y poder leer, pero no alterar.
+  const v = await pool.request().query(`
+    EXECUTE AS USER = 'chatbot_app';
+    SELECT (SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'tienda') AS tablas_visibles,
+           HAS_PERMS_BY_NAME('tienda.productos', 'OBJECT', 'SELECT') AS puede_select,
+           HAS_PERMS_BY_NAME('tienda.productos', 'OBJECT', 'UPDATE') AS puede_update,
+           HAS_PERMS_BY_NAME('tienda.productos', 'OBJECT', 'ALTER') AS puede_alter;
+    REVERT;`);
+  const vis = v.recordset[0];
+  console.log('Vista del usuario chatbot_app:', JSON.stringify(vis));
+  if (!vis || vis.tablas_visibles < 4 || vis.puede_select !== 1 || vis.puede_update !== 1 || vis.puede_alter === 1) {
+    throw new Error('Los permisos de chatbot_app no son los esperados (ver linea anterior)');
+  }
+
   const r = await pool.request().query(`
     SELECT 'categorias' AS tabla, COUNT(*) AS filas FROM tienda.categorias UNION ALL
     SELECT 'productos', COUNT(*) FROM tienda.productos UNION ALL

@@ -1,0 +1,22 @@
+{
+  "name": "chatbot-sql-bd2",
+  "version": "1.0.0",
+  "description": "Chatbot web que traduce preguntas en español a SQL (Azure SQL) y ejecuta consultas y modificaciones con confirmación y protecciones",
+  "main": "src/server.js",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "cargar-bd": "node scripts/cargar-bd.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "mssql": "^12.8.4",
+    "node-sql-parser": "^5.4.0"
+  }
+}

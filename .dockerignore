@@ -1,0 +1,12 @@
+node_modules
+.git
+.github
+infra
+scripts
+test
+docs
+articulos
+video
+entregables
+.env
+*.zip

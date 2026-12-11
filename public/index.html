@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chatbot SQL · Tienda</title>
+  <meta name="description" content="Chatbot que convierte preguntas en español a SQL y consulta o modifica una base de datos Azure SQL.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">SQL</span>
+      <div>
+        <h1>Chatbot SQL</h1>
+        <p>Pregunta en español. La app escribe el SQL, te lo muestra y lo ejecuta.</p>
+      </div>
+    </div>
+    <span class="insignia" title="Las modificaciones piden confirmación">Modo seguro</span>
+  </header>
+
+  <main class="contenedor">
+    <aside class="lateral">
+      <section>
+        <h2>Base de datos</h2>
+        <p class="nota">Esquema <code>tienda</code> en Azure SQL</p>
+        <ul id="tablas" class="tablas"><li class="nota">Cargando tablas…</li></ul>
+      </section>
+      <section>
+        <h2>Prueba con…</h2>
+        <div id="ejemplos" class="fichas"></div>
+      </section>
+    </aside>
+
+    <section class="chat" aria-label="Conversación">
+      <div id="mensajes" class="mensajes" aria-live="polite">
+        <div class="burbuja bot bienvenida">
+          <p><strong>Hola.</strong> Soy un asistente para una tienda con categorías, productos, clientes y pedidos.</p>
+          <p>Puedo <strong>consultar</strong> datos al instante. Para <strong>agregar, cambiar o borrar</strong> te muestro el SQL y espero tu confirmación.</p>
+        </div>
+      </div>
+      <form id="formulario" class="entrada" autocomplete="off">
+        <textarea id="pregunta" rows="2" maxlength="500" placeholder="Escribe tu pregunta… (Enter para enviar)" aria-label="Tu pregunta" required></textarea>
+        <button id="enviar" type="submit">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span id="pie-lema">Base de Datos II · Universidad Privada de Tacna</span>
+    <span id="pie-version">v…</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

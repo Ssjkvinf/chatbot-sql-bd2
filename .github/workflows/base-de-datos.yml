@@ -1,0 +1,45 @@
+name: Cargar base de datos
+
+# Crea el esquema, carga los datos de ejemplo y crea el usuario de la app con permisos minimos.
+# Es idempotente: se puede ejecutar muchas veces sin duplicar datos.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'db/**'
+      - 'scripts/cargar-bd.js'
+      - '.github/workflows/base-de-datos.yml'
+  workflow_dispatch:
+    inputs:
+      reiniciar:
+        description: 'Borrar las tablas y volver a crearlas desde cero'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  cargar:
+    name: Ejecutar scripts SQL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Cargar la base de datos
+        env:
+          DB_SERVER: ${{ vars.DB_SERVER }}
+          DB_NAME: ${{ vars.DB_NAME }}
+          DB_ADMIN_USER: ${{ vars.DB_ADMIN_USER }}
+          DB_ADMIN_PASSWORD: ${{ secrets.DB_ADMIN_PASSWORD }}
+          APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+          REINICIAR_BD: ${{ inputs.reiniciar }}
+        run: node scripts/cargar-bd.js

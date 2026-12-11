@@ -1,0 +1,101 @@
+name: Compilar y desplegar
+
+# Se ejecuta en cada push a main que cambie la aplicacion (o a mano desde la pestaña Actions)
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'articulos/**'
+      - 'video/**'
+      - 'entregables/**'
+      - 'scripts/**'
+      - 'infra/**'
+      - 'db/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+jobs:
+  compilar:
+    name: Compilar y probar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas (validador de SQL y API)
+        run: npm test
+
+      - name: Dejar solo dependencias de produccion
+        run: |
+          rm -rf node_modules
+          npm ci --omit=dev
+
+      - name: Registrar datos de la compilacion
+        run: |
+          printf '{"commit":"%s","fecha":"%s"}\n' "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > build-info.json
+          cat build-info.json
+
+      - name: Guardar el paquete
+        uses: actions/upload-artifact@v4
+        with:
+          name: paquete-app
+          include-hidden-files: false
+          path: |
+            src
+            public
+            node_modules
+            package.json
+            package-lock.json
+            build-info.json
+
+  desplegar:
+    name: Desplegar en Azure App Service
+    needs: compilar
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: paquete-app
+          path: paquete
+
+      - name: Desplegar
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: paquete
+
+      - name: Comprobar que la version publicada es la de este commit
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          esperado="${GITHUB_SHA:0:7}"
+          for intento in $(seq 1 20); do
+            respuesta=$(curl -fsS --max-time 30 "$APP_URL/api/salud" || true)
+            echo "Intento $intento: $respuesta"
+            if echo "$respuesta" | grep -q "\"commit\":\"$esperado\""; then
+              echo "La app publicada ya corre el commit $esperado"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "La app no respondio con el commit esperado ($esperado)" >&2
+          exit 1

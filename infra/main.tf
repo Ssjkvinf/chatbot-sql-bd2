@@ -105,7 +105,8 @@ resource "azapi_resource" "bd" {
   }
 }
 
-# Permite que los servicios de Azure (App Service y los runners de GitHub Actions) lleguen al servidor
+# Permite que los servicios internos de Azure (por ejemplo App Service) lleguen al servidor.
+# Los runners de GitHub Actions NO entran por aqui: el workflow abre el firewall solo para su IP.
 resource "azurerm_mssql_firewall_rule" "servicios_azure" {
   name             = "PermitirServiciosDeAzure"
   server_id        = azurerm_mssql_server.sql.id

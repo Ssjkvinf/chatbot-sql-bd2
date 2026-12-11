@@ -60,6 +60,17 @@ test('solo tablas del esquema de la app', () => {
   bloqueada('SELECT * FROM INFORMATION_SCHEMA.TABLES', /no pertenece/);
 });
 
+test('UPDATE con alias de T-SQL (UPDATE p ... FROM tabla p) se permite, pero no ocultan tablas ajenas', () => {
+  const r = ok("UPDATE p SET p.precio = p.precio * 1.10 FROM tienda.productos p INNER JOIN tienda.categorias c ON p.categoria_id = c.id WHERE c.nombre = N'Tecnologia'");
+  assert.equal(r.tipo, 'update');
+  assert.deepEqual(r.tablas.sort(), ['categorias', 'productos']);
+  // un alias que no esta en el FROM sigue siendo una tabla desconocida
+  bloqueada("UPDATE x SET precio = 1 FROM tienda.productos p WHERE p.id = 1", /no pertenece/);
+  // el alias no sirve para colar una tabla de otro esquema
+  bloqueada("UPDATE p SET p.precio = 1 FROM sys.objects p WHERE p.object_id = 1", /no pertenece/);
+  bloqueada("UPDATE p SET p.precio = 1 FROM tienda.productos p", /sin WHERE/);
+});
+
 test('UPDATE y DELETE siempre con WHERE', () => {
   bloqueada('UPDATE tienda.productos SET precio = 1', /sin WHERE/);
   bloqueada('DELETE FROM tienda.pedidos', /sin WHERE/);

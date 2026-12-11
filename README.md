@@ -86,7 +86,7 @@ Para conectar desde tu PC a Azure SQL hay que agregar tu IP al firewall del serv
 
 ## Despliegue automatizado
 
-1. **Infraestructura (una vez):** `infra/` con Terraform crea el grupo de recursos, el plan F1 y la web app (Node 22, Linux), el servidor y la base Azure SQL (oferta gratuita con *AutoPause* al agotar lo gratis). Las contraseñas las genera Terraform.
+1. **Infraestructura (una vez):** `infra/` con Terraform crea el grupo de recursos, el plan **F1** y la web app (Node 22, Linux, región **Brazil South**), el servidor y la base **Azure SQL** (oferta gratuita con *AutoPause* al agotar el límite, región **West US 3**). La clave de Gemini entra como variable sensible de Terraform y queda como configuración de la app, nunca en el repositorio. La web app y la base están en regiones distintas porque la suscripción de estudiante solo permite Azure SQL en algunas regiones y el plan F1 en otras.
 2. **Secrets y variables de GitHub** (se guardan con `gh`, nunca en el código):
 
 | Tipo | Nombre | Uso |
@@ -94,11 +94,13 @@ Para conectar desde tu PC a Azure SQL hay que agregar tu IP al firewall del serv
 | Secret | `AZURE_WEBAPP_PUBLISH_PROFILE` | Desplegar en App Service |
 | Secret | `DB_ADMIN_PASSWORD` | Cargar la base de datos |
 | Secret | `APP_DB_PASSWORD` | Contraseña del usuario de la app |
+| Secret | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | Inicio de sesión OIDC en Azure (sin contraseñas) |
 | Variable | `AZURE_WEBAPP_NAME`, `APP_URL` | Despliegue y comprobación |
 | Variable | `DB_SERVER`, `DB_NAME`, `DB_ADMIN_USER` | Carga de la base de datos |
+| Variable | `AZURE_RG`, `SQL_SERVER_NAME` | Abrir y cerrar el firewall de SQL durante la carga |
 
-3. **Cada `push` a `main`** ejecuta `despliegue.yml`: instala, corre las pruebas, empaqueta solo dependencias de producción, despliega en Azure y verifica que `/api/salud` devuelva el commit recién publicado.
-4. **`base-de-datos.yml`** ejecuta los scripts de `db/` (idempotentes) cuando cambian o a mano desde la pestaña *Actions* (opción *reiniciar* para empezar de cero).
+3. **Cada `push` a `main`** ejecuta `despliegue.yml`: instala, corre las pruebas, empaqueta solo dependencias de producción, despliega en Azure (con un reintento si el sitio de despliegue tarda en despertar) y verifica que `/api/salud` devuelva el commit recién publicado.
+4. **`base-de-datos.yml`** ejecuta los scripts de `db/` (idempotentes) cuando cambian o a mano desde la pestaña *Actions* (opción *reiniciar* para empezar de cero). El servidor SQL **no está abierto a internet**: el workflow inicia sesión en Azure con OIDC, abre el firewall solo para la IP del runner, carga la base, comprueba los permisos del usuario `chatbot_app` y cierra la regla al terminar (`if: always()`).
 
 ## Licencia
 

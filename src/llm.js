@@ -21,6 +21,7 @@ REGLAS:
 2. Solo SELECT, INSERT, UPDATE o DELETE sobre las tablas del esquema, siempre con el prefijo ${esquema}. (por ejemplo ${esquema}.productos).
 3. Dialecto T-SQL: usa TOP n (nunca LIMIT), GETDATE() para la fecha de hoy y N'...' para textos. No uses CTE (WITH), variables ni procedimientos.
 4. UPDATE y DELETE SIEMPRE llevan un WHERE concreto (por id o por una condicion real). Nunca uses condiciones como 1=1.
+   En UPDATE y DELETE escribe el nombre completo de la tabla (sin alias); para filtrar segun otra tabla usa una subconsulta, por ejemplo: UPDATE tienda.productos SET precio = precio * 1.10 WHERE categoria_id IN (SELECT id FROM tienda.categorias WHERE nombre = N'Tecnología').
 5. En consultas de lectura pon un alias en español a cada columna calculada (COUNT, SUM, etc.) y evita SELECT * cuando haya JOIN.
 6. No inventes tablas ni columnas. Si la pregunta no se puede resolver con este esquema, o pide crear, borrar o alterar tablas, dar permisos o ejecutar otra cosa que no sea consultar o modificar datos, responde con "sql": null y explica el motivo.
 7. En INSERT no incluyas columnas IDENTITY (id). Si faltan datos obligatorios, responde "sql": null y pide el dato que falta.

@@ -1,0 +1,11 @@
+Actividad grupal 01-U3 (SQL Chatbot App development) - entrega
+
+Chatbot que convierte preguntas en español a SQL, muestra el SQL antes de ejecutarlo, pide confirmación para INSERT/UPDATE/DELETE y bloquea sentencias peligrosas. Base de datos en Azure SQL, app en Azure App Service, despliegue automático con GitHub Actions. Todo gratis, sin tarjeta.
+
+App: https://app-chatbot-sql-99m46.azurewebsites.net
+Repositorio: https://github.com/Ssjkvinf/chatbot-sql-bd2
+Artículo de Kevin (app y seguridad): [ENLACE_ARTICULO_KEVIN]
+Artículo de Gerald (nube y despliegue): [ENLACE_ARTICULO_GERALD]
+Video: [ENLACE_DEL_VIDEO]
+
+Integrantes: Kevin Hinojosa y Gerald Zevallos

@@ -73,9 +73,23 @@ function validarSQL(sqlOriginal, tablasPermitidas, esquema = 'tienda') {
   }
 
   // Solo tablas del esquema de la app
+  // En T-SQL se puede escribir UPDATE p SET ... FROM tienda.productos p: ahi "p" es un alias
+  // de una tabla del FROM (que se valida igual), no una tabla. Se ignoran solo esos alias.
+  const aliasesDelFrom = new Set(
+    (Array.isArray(ast.from) ? ast.from : [])
+      .map((f) => f && f.as && String(f.as).toLowerCase())
+      .filter(Boolean)
+  );
   const tablas = [];
   for (const entrada of resultado.tableList || []) {
-    const [, esq, tabla] = String(entrada).split('::');
+    const [operacion, esq, tabla] = String(entrada).split('::');
+    const sinEsquema = !esq || esq === 'null';
+    if (
+      (operacion === 'update' || operacion === 'delete') &&
+      sinEsquema && tabla && aliasesDelFrom.has(tabla.toLowerCase())
+    ) {
+      continue;
+    }
     const esquemaOk = !esq || esq === 'null' || esq.toLowerCase() === esquema;
     if (!esquemaOk || !tabla || !tablasPermitidas.has(tabla.toLowerCase())) {
       throw new ErrorSeguridad(

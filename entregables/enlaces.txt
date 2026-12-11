@@ -1,0 +1,10 @@
+ACTIVIDAD GRUPAL 01-U3 - SQL Chatbot App development
+Base de Datos II - Universidad Privada de Tacna
+Integrantes: Kevin Elvis Hinojosa Calloapaza, Gerald Deybi Zevallos Pinto
+
+Aplicacion publicada : https://app-chatbot-sql-99m46.azurewebsites.net
+Repositorio (publico): https://github.com/Ssjkvinf/chatbot-sql-bd2
+GitHub Actions       : https://github.com/Ssjkvinf/chatbot-sql-bd2/actions
+Articulo de Kevin    : [ENLACE_ARTICULO_KEVIN]
+Articulo de Gerald   : [ENLACE_ARTICULO_GERALD]
+Video                : [ENLACE_DEL_VIDEO]

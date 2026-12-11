@@ -32,7 +32,7 @@ module.exports = {
   // Si un INSERT/UPDATE/DELETE toca mas filas que esto, se revierte la transaccion
   maxFilasModificadas: numero(process.env.MAX_FILAS_MODIFICADAS, 25),
   geminiKey: process.env.GEMINI_API_KEY,
-  modelos: (process.env.GEMINI_MODEL || 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite')
+  modelos: (process.env.GEMINI_MODEL || 'gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.8-flash')
     .split(',')
     .map((m) => m.trim())
     .filter(Boolean),

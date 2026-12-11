@@ -23,7 +23,7 @@ variable "sql_admin_usuario" {
 variable "modelos_gemini" {
   description = "Modelos de Gemini a probar, en orden, separados por coma"
   type        = string
-  default     = "gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite"
+  default     = "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.8-flash"
 }
 
 variable "gemini_api_key" {

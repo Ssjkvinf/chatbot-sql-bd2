@@ -77,6 +77,21 @@ jobs:
           path: paquete
 
       - name: Desplegar
+        id: desplegar
+        continue-on-error: true
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: paquete
+
+      # El sitio de despliegue (Kudu) del plan gratuito a veces tarda en despertar: se reintenta una vez
+      - name: Esperar antes de reintentar
+        if: steps.desplegar.outcome == 'failure'
+        run: sleep 90
+
+      - name: Desplegar (reintento)
+        if: steps.desplegar.outcome == 'failure'
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}

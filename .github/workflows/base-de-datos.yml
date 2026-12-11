@@ -2,6 +2,8 @@ name: Cargar base de datos
 
 # Crea el esquema, carga los datos de ejemplo y crea el usuario de la app con permisos minimos.
 # Es idempotente: se puede ejecutar muchas veces sin duplicar datos.
+# El servidor SQL no esta abierto a internet: el workflow abre el firewall solo para la IP del
+# runner (identidad OIDC de GitHub, sin contrasenas) y la cierra al terminar.
 on:
   push:
     branches: [main]
@@ -18,11 +20,19 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+
+concurrency:
+  group: base-de-datos
+  cancel-in-progress: false
 
 jobs:
   cargar:
     name: Ejecutar scripts SQL
     runs-on: ubuntu-latest
+    env:
+      AZURE_RG: ${{ vars.AZURE_RG }}
+      SQL_SERVER_NAME: ${{ vars.SQL_SERVER_NAME }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,6 +44,24 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Iniciar sesion en Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Abrir el firewall de SQL solo para este runner
+        run: |
+          ip=$(curl -fsS --max-time 20 https://api.ipify.org)
+          echo "RUNNER_IP=$ip" >> "$GITHUB_ENV"
+          az sql server firewall-rule create \
+            --resource-group "$AZURE_RG" --server "$SQL_SERVER_NAME" \
+            --name "gh-runner-$GITHUB_RUN_ID" \
+            --start-ip-address "$ip" --end-ip-address "$ip" --output none
+          echo "Regla creada para la IP del runner; esperando a que Azure la aplique"
+          sleep 30
+
       - name: Cargar la base de datos
         env:
           DB_SERVER: ${{ vars.DB_SERVER }}
@@ -43,3 +71,10 @@ jobs:
           APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
           REINICIAR_BD: ${{ inputs.reiniciar }}
         run: node scripts/cargar-bd.js
+
+      - name: Cerrar el firewall
+        if: always()
+        run: |
+          az sql server firewall-rule delete \
+            --resource-group "$AZURE_RG" --server "$SQL_SERVER_NAME" \
+            --name "gh-runner-$GITHUB_RUN_ID" --yes || true
